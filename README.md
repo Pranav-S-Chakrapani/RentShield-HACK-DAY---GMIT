@@ -15,7 +15,7 @@ Indian tenants routinely sign residential rental agreements containing unfair or
 ## What RentShield Does
 
 - **Paste-or-PDF Audit**: Paste residential rental agreement text OR upload a `.pdf` rental agreement (extracted server-side via `pypdf`) to get a structured risk audit.
-- **Karnataka Rent Act, 1999 Grounding**: Benchmarks extracted terms against `backend/data/karnataka_tenancy_law.txt` (Karnataka Rent Act, 1999 and Transfer of Property Act, 1882 Section 106).
+- **Multi-Jurisdiction Grounding (Karnataka & Maharashtra)**: The law-grounding architecture is designed to extend to any Indian state by adding one new grounding file—Maharashtra (`Maharashtra Rent Control Act, 1999`, `backend/data/maharashtra_tenancy_law.txt`) is included alongside Karnataka (`Karnataka Rent Act, 1999`) as proof of this.
 - **Weighted Risk Scoring**: Computes a deterministic 0–100 `risk_score` (`high = +20`, `medium = +10`, `low = +5`, capped at `100`) mapped to `Low`, `Moderate`, `High`, or `Critical`.
 - **Clause-by-Clause Flagging**: Lists each risky clause with severity (`low` / `medium` / `high`), plain-English issue, and statutory `law_reference`.
 - **Fair Redline Suggestions**: Adapts curated templates from `backend/data/fair_clause_templates.json` into copyable replacement clauses.

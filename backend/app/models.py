@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 class AuditRequest(BaseModel):
     agreement_text: str = Field(..., min_length=1, description="Plain text of the rental agreement")
+    jurisdiction: Literal["karnataka", "maharashtra"] = "karnataka"
 
 
 class ExtractedTerms(BaseModel):
@@ -48,4 +49,5 @@ class AuditResponse(BaseModel):
     redlines: list[Redline]
     negotiation_script: str
     category_scores: CategoryScores
+    jurisdiction: str = "karnataka"
     partial_failure: list[str] = Field(default_factory=list)

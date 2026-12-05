@@ -87,8 +87,13 @@ export default function DashboardPage({ latestAudit, linkedCertificate }) {
           <h1 className="font-display text-3xl font-bold text-white">
             Tenancy Risk Dashboard
           </h1>
-          <p className="text-sm text-slate-400">
-            Interactive risk breakdown, category fairness, and actionable redlines
+          <p className="text-sm text-slate-500">
+            Benchmarked against:{" "}
+            <span className="font-semibold text-slate-700">
+              {result.jurisdiction === "maharashtra"
+                ? "Maharashtra Rent Control Act, 1999"
+                : "Karnataka Rent Act, 1999"}
+            </span>
           </p>
         </div>
         <div className="flex items-center gap-3">

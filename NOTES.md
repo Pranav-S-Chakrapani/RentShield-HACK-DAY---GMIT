@@ -27,3 +27,6 @@
     - Updated `UploadPanel.jsx`, `MoveInCertificate.jsx`, and `App.jsx` with a Paste Text / Upload PDF toggle, live validation checklist gating the Generate button, and an opt-in checkbox (checked by default) to link the audit summary.
 12. **Tier 4 Y2K Multi-Page Experience**:
     - Added `react-router-dom`, `framer-motion`, and `recharts` with 5 routes (`/`, `/audit`, `/dashboard`, `/protect`, `/methodology`), `PixelatedDissolve` (24×14 Fisher-Yates grid) and `DitheredCurtain` (Bayer 4×4 canvas dither for `/audit` → `/dashboard`), `prefers-reduced-motion` fallback, and `category_scores` in `AuditResponse`.
+13. **Multi-Jurisdiction Support (Karnataka & Maharashtra)**:
+    - Added `jurisdiction: Literal["karnataka", "maharashtra"] = "karnataka"` to `AuditRequest` and `jurisdiction: str = "karnataka"` to `AuditResponse`.
+    - Startup hash cache in `audit_engine.py` is strictly gated on `jurisdiction == "karnataka"` so Maharashtra requests always run a live Gemini call against `maharashtra_tenancy_law.txt`.

@@ -15,6 +15,7 @@ export default function AuditPage({ setLatestAudit }) {
   const [agreementText, setAgreementText] = useState("");
   const [pdfFile, setPdfFile] = useState(null);
   const [inputMode, setInputMode] = useState("text");
+  const [jurisdiction, setJurisdiction] = useState("karnataka");
   const [loading, setLoading] = useState(false);
   const [logIndex, setLogIndex] = useState(0);
   const [error, setError] = useState("");
@@ -39,6 +40,7 @@ export default function AuditPage({ setLatestAudit }) {
       if (inputMode === "pdf" && pdfFile) {
         const formData = new FormData();
         formData.append("agreement_file", pdfFile);
+        formData.append("jurisdiction", jurisdiction);
         response = await fetch(API_URL, {
           method: "POST",
           body: formData,
@@ -47,7 +49,7 @@ export default function AuditPage({ setLatestAudit }) {
         response = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ agreement_text: agreementText }),
+          body: JSON.stringify({ agreement_text: agreementText, jurisdiction }),
         });
       }
       if (!response.ok) {
@@ -84,6 +86,8 @@ export default function AuditPage({ setLatestAudit }) {
         setPdfFile={setPdfFile}
         mode={inputMode}
         setMode={setInputMode}
+        jurisdiction={jurisdiction}
+        setJurisdiction={setJurisdiction}
         onRunAudit={handleRunAudit}
         loading={loading}
       />

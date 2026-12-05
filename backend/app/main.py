@@ -43,9 +43,11 @@ def _extract_pdf_text(raw_bytes: bytes) -> str:
 async def audit_agreement(request: Request) -> AuditResponse:
     content_type = request.headers.get("content-type", "")
     agreement_text = ""
+    jurisdiction = "karnataka"
 
     if "multipart/form-data" in content_type:
         form = await request.form()
+        jurisdiction = str(form.get("jurisdiction") or "karnataka").lower()
         agreement_file = form.get("agreement_file")
         if not agreement_file or not hasattr(agreement_file, "read"):
             raise HTTPException(
@@ -64,11 +66,12 @@ async def audit_agreement(request: Request) -> AuditResponse:
             body = await request.json()
             parsed = AuditRequest(**body)
             agreement_text = parsed.agreement_text
+            jurisdiction = parsed.jurisdiction
         except Exception as exc:
             raise HTTPException(status_code=422, detail=f"Invalid request body: {exc}") from exc
 
     try:
-        return await run_audit(agreement_text)
+        return await run_audit(agreement_text, jurisdiction=jurisdiction)
     except Exception as exc:
         msg = str(exc)
         if any(code in msg for code in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE", "504", "DEADLINE_EXCEEDED")):

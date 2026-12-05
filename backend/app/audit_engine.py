@@ -7,7 +7,10 @@ from .gemini_client import generate_json
 from .models import AuditResponse, CategoryScores, ExtractedTerms, FlaggedClause, Redline
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-LAW_PATH = DATA_DIR / "karnataka_tenancy_law.txt"
+LAW_FILES = {
+    "karnataka": DATA_DIR / "karnataka_tenancy_law.txt",
+    "maharashtra": DATA_DIR / "maharashtra_tenancy_law.txt",
+}
 TEMPLATES_PATH = DATA_DIR / "fair_clause_templates.json"
 CACHE_DIR = DATA_DIR / "cached_responses"
 
@@ -25,8 +28,9 @@ for _sample_name, _cache_name in (
         _SAMPLE_CACHE_MAP[_h] = _cache_path
 
 
-def _load_grounding_data() -> tuple[str, str]:
-    law_text = LAW_PATH.read_text(encoding="utf-8")
+def _load_grounding_data(jurisdiction: str = "karnataka") -> tuple[str, str]:
+    law_path = LAW_FILES.get(jurisdiction, LAW_FILES["karnataka"])
+    law_text = law_path.read_text(encoding="utf-8")
     templates_data = json.loads(TEMPLATES_PATH.read_text(encoding="utf-8"))
     templates_str = json.dumps(templates_data, indent=2, ensure_ascii=False)
     return law_text, templates_str
@@ -77,22 +81,26 @@ def _compute_category_scores(flagged_clauses: list[dict]) -> CategoryScores:
     return CategoryScores(**scores)
 
 
-async def run_audit(agreement_text: str) -> AuditResponse:
+async def run_audit(agreement_text: str, jurisdiction: str = "karnataka") -> AuditResponse:
     t0 = time.monotonic()
-    norm_hash = hashlib.sha256(agreement_text.strip().lower().encode("utf-8")).hexdigest()
-    if norm_hash in _SAMPLE_CACHE_MAP:
-        cached_data = json.loads(_SAMPLE_CACHE_MAP[norm_hash].read_text(encoding="utf-8"))
-        elapsed = time.monotonic() - t0
-        print(f"[AuditPipeline] CACHE_HIT elapsed={elapsed:.4f}s")
-        return AuditResponse(**cached_data)
+    jurisdiction = jurisdiction if jurisdiction in LAW_FILES else "karnataka"
+    if jurisdiction == "karnataka":
+        norm_hash = hashlib.sha256(agreement_text.strip().lower().encode("utf-8")).hexdigest()
+        if norm_hash in _SAMPLE_CACHE_MAP:
+            cached_data = json.loads(_SAMPLE_CACHE_MAP[norm_hash].read_text(encoding="utf-8"))
+            cached_data["jurisdiction"] = "karnataka"
+            elapsed = time.monotonic() - t0
+            print(f"[AuditPipeline] CACHE_HIT jurisdiction=karnataka elapsed={elapsed:.4f}s")
+            return AuditResponse(**cached_data)
 
-    print("[AuditPipeline] LIVE_CALL")
-    law_text, templates_str = _load_grounding_data()
+    print(f"[AuditPipeline] LIVE_CALL jurisdiction={jurisdiction}")
+    law_text, templates_str = _load_grounding_data(jurisdiction)
+    law_label = "Maharashtra Rent Control Act, 1999" if jurisdiction == "maharashtra" else "Karnataka Rent Act, 1999"
 
-    prompt = f"""You are RentShield, an expert Indian residential tenancy legal auditor specializing in Karnataka tenancy law.
-Analyze the rental agreement against the Karnataka Tenancy Law grounding text and Fair Clause Templates.
+    prompt = f"""You are RentShield, an expert Indian residential tenancy legal auditor specializing in {jurisdiction.title()} tenancy law ({law_label}).
+Analyze the rental agreement against the {jurisdiction.title()} Tenancy Law grounding text and Fair Clause Templates.
 
---- KARNATAKA TENANCY LAW ---
+--- {jurisdiction.upper()} TENANCY LAW ---
 {law_text}
 
 --- FAIR CLAUSE TEMPLATES ---
@@ -144,5 +152,6 @@ Return ONLY valid JSON:
         redlines=[Redline(**r) for r in raw.get("redlines", [])],
         negotiation_script=raw.get("negotiation_script", ""),
         category_scores=category_scores,
+        jurisdiction=jurisdiction,
         partial_failure=[],
     )

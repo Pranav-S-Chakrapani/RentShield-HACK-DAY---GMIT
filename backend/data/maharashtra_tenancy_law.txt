@@ -1,0 +1,38 @@
+MAHARASHTRA RENT CONTROL ACT, 1999 (Act 18 of 2000) — Key Tenant-Protection Provisions
+
+SECURITY DEPOSIT: No statutory cap on security deposit amount for market-rate
+tenancies in Maharashtra (unlike the Model Tenancy Act's 2-month proposal, which
+Maharashtra has not adopted). A large deposit alone is not illegal here. The real
+risk indicators are: no written agreement, no itemized refund terms, or deposit
+adjustment left to the landlord's sole discretion with no dispute process named.
+
+MANDATORY REGISTRATION (Section 55): All tenancy agreements MUST be registered.
+An unregistered rental agreement is a significant red flag and should be flagged
+as high severity if the agreement text does not mention registration.
+
+EVICTION — NO SELF-HELP (Sections 16, 43-48): Landlords cannot evict a tenant
+without first obtaining an order from the Rent Authority or a competent court.
+Any clause allowing a landlord to "re-enter," "repossess," or "lock the
+premises" without court process is void and should be flagged as high severity.
+
+GROUNDS FOR EVICTION (Section 16): Eviction is permitted only for: non-payment
+of rent, unauthorized subletting, change of user/property misuse, causing
+structural damage, or the landlord's bona fide need for the premises. A clause
+allowing termination "at the landlord's discretion" or "without cause" conflicts
+with this and should be flagged as high severity.
+
+NOTICE PERIOD (Transfer of Property Act 1882, Section 106, read with the Rent
+Control Act): Notice for termination of a month-to-month tenancy is typically
+15 days, with a 90-day period following service before possession can be
+sought through the Rent Authority. A notice period shorter than this, or a
+one-sided notice period favoring only the landlord, should be flagged.
+
+RENT INCREASE: No standard statutory cap on rent escalation percentage for
+market-rate agreements, but any escalation clause allowing increase "at any
+time at the landlord's sole discretion with immediate effect" lacks the
+fairness of a fixed annual cap with advance written notice and should be
+flagged as medium severity.
+
+MUMBAI NOTE: Properties within Mumbai city may fall under additional municipal
+provisions beyond the state Act; this grounding reflects state-level Maharashtra
+Rent Control Act provisions applicable outside special Mumbai-specific zones.

@@ -7,6 +7,8 @@ export default function UploadPanel({
   setPdfFile,
   mode,
   setMode,
+  jurisdiction = "karnataka",
+  setJurisdiction,
   onRunAudit,
   loading,
 }) {
@@ -45,9 +47,20 @@ export default function UploadPanel({
             Upload PDF
           </button>
         </div>
-        <span className="text-xs text-slate-500">
-          Karnataka tenancy law grounding
-        </span>
+        <div className="flex items-center gap-2">
+          <label htmlFor="jurisdiction-select" className="text-xs font-medium text-slate-600">
+            Jurisdiction:
+          </label>
+          <select
+            id="jurisdiction-select"
+            value={jurisdiction}
+            onChange={(e) => setJurisdiction && setJurisdiction(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+          >
+            <option value="karnataka">Karnataka</option>
+            <option value="maharashtra">Maharashtra</option>
+          </select>
+        </div>
       </div>
 
       {activeMode === "text" ? (
