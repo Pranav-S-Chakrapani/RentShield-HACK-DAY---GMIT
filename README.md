@@ -1,40 +1,131 @@
 # RentShield
 
-RentShield is a stateless rental agreement and tenancy risk reader for Indian tenants, grounded in Karnataka residential tenancy law and fair clause templates.
+A rental agreement and tenancy risk reader for Indian tenants, built for **HACK DAY – GMIT (Track 1: AI for Bharat and Everyday Life)**.
 
-## Prerequisites
+`Python 3.11+` · `FastAPI` · `React 18` · `Gemini API`
 
+---
+
+## The Problem
+
+Indian tenants routinely sign residential rental agreements containing unfair or one-sided clauses they do not fully understand, with no practical way to check terms against actual state tenancy law. When a landlord later disputes a security deposit, tenants also lack verifiable, timestamped evidence of the property's condition on move-in day.
+
+---
+
+## What RentShield Does
+
+- **Paste-and-Audit**: Paste any residential rental agreement text and get a structured risk audit.
+- **Karnataka Rent Act, 1999 Grounding**: Benchmarks extracted terms against `backend/data/karnataka_tenancy_law.txt` (Karnataka Rent Act, 1999 and Transfer of Property Act, 1882 Section 106).
+- **Weighted Risk Scoring**: Computes a deterministic 0–100 `risk_score` (`high = +20`, `medium = +10`, `low = +5`, capped at `100`) mapped to `Low`, `Moderate`, `High`, or `Critical`.
+- **Clause-by-Clause Flagging**: Lists each risky clause with severity (`low` / `medium` / `high`), plain-English issue, and statutory `law_reference`.
+- **Fair Redline Suggestions**: Adapts curated templates from `backend/data/fair_clause_templates.json` into copyable replacement clauses.
+- **Bilingual Summary & Action Items**: Generates an English and Kannada (`ಕನ್ನಡ`) summary plus top 3 action items, switchable client-side with zero re-fetch.
+- **Negotiation Message**: Drafts a polite, firm 100–150 word WhatsApp/email message to the landlord proposing the redlines.
+- **The Differentiator — Move-In Condition Certificate**: Tenants upload up to 10 move-in photos; the backend hashes each photo's raw bytes with SHA-256 + UTC ISO 8601 timestamp, combines all digests into a master batch SHA-256 hash, and returns a downloadable **Move-In Condition Certificate** PDF (`reportlab`) with embedded thumbnails and hashes. Changing even a single byte of any photo invalidates the master hash.
+
+---
+
+## Why This Is Legally Grounded, Not Generic
+
+> **Karnataka has NOT adopted the Model Tenancy Act, 2021.** There is **no statutory cap** on residential security deposits in Karnataka—high deposits (e.g., 6–10 months' rent in Bengaluru) are market convention, not a legal violation.
+>
+> During development, we explicitly corrected our grounding and prompt logic so deposit size is **not** flagged as "illegal" or "exceeding a cap." Instead, RentShield flags the **absence of a written deposit-return timeline and itemized deduction process**, alongside one-sided eviction/exit clauses, benchmarked against **Karnataka Rent Act, 1999 (Sections 7, 8, 9, 11, 12, 15, 16, 17, 25, 26, 27, 28, 46)** and **Transfer of Property Act, 1882 (Section 106)**.
+
+---
+
+## How It Works
+
+```text
+[React 18 + Vite UI]
+   ├── POST /api/audit ──────────────────► [FastAPI (stateless)]
+   │                                            └─ 1 consolidated Gemini call
+   │                                               (google-genai, gemini-flash-latest, 60s timeout)
+   │                                               ├─ extract_terms
+   │                                               ├─ flagged_clauses + law_reference
+   │                                               ├─ redlines (from fair_clause_templates.json)
+   │                                               ├─ summary_en / summary_kn + action_items
+   │                                               └─ negotiation_script
+   │
+   └── POST /api/move-in-certificate ────► [FastAPI + Pillow + ReportLab]
+                                                ├─ SHA-256 per photo + UTC timestamp
+                                                ├─ Master batch SHA-256 hash
+                                                └─ Move-In Condition Certificate PDF
+```
+
+**Why one consolidated Gemini call?** On-site latency testing showed each additional Gemini round trip incurs ~15s+ of fixed network/model overhead regardless of prompt size (a 5-stage pipeline took `108.53s`). Consolidating into one structured JSON call (`gemini-flash-latest` via `google-genai`) cuts end-to-end audit time to ~20–50s.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Backend | Python 3.11+, FastAPI, Uvicorn, Pydantic v2 |
+| LLM | Google Gemini API (`google-genai` SDK, `gemini-flash-latest`) |
+| PDF & Imaging | ReportLab, Pillow (in-memory, stateless) |
+| Frontend | React 18, Vite, TailwindCSS v4 |
+
+---
+
+## Setup Instructions
+
+### Prerequisites
 - Python 3.11+
 - Node.js 18+ and npm
-- A Google Gemini API key (`GEMINI_API_KEY`)
+- A Gemini API key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 
-## Setup & Run
-
-### 1. Backend (FastAPI)
-
+### 1. Backend (`http://localhost:8000`)
 ```bash
 cd backend
+pip install -r requirements.txt
 cp .env.example .env
 # Edit .env and set GEMINI_API_KEY=your_actual_key
-pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-The backend runs on `http://localhost:8000` (health check: `GET /health`, audit endpoint: `POST /api/audit`).
-
-### 2. Frontend (React + Vite + TailwindCSS)
-
+### 2. Frontend (`http://localhost:5173`)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-The frontend runs on `http://localhost:5173`.
+CORS is pre-configured in `backend/app/main.py` for `http://localhost:5173` (exposing `X-Master-Hash` for the certificate download).
 
-## Usage
+---
 
-1. Open `http://localhost:5173` in your browser.
-2. Paste your residential rental agreement text into the textarea (3 sample agreements are available in `backend/data/`: `sample_predatory.txt`, `sample_fair.txt`, and `sample_borderline.txt` for demo use).
-3. Click **Run Audit** to run the 5-stage audit pipeline and view the risk score, English / ಕನ್ನಡ summary & top 3 action items, extracted terms, flagged clauses, fair redline suggestions, and a ready-to-send negotiation message.
-4. Under **Protect Your Deposit — Move-In Checklist**, enter your name and property address, upload up to 10 move-in photos, and click **Generate Certificate** to download a SHA-256 timestamped **Move-In Condition Certificate** PDF.
+## Try It — Demo Walkthrough
+
+Three ready-made sample agreements are included in `backend/data/`:
+- `sample_predatory.txt`: 10-month deposit with no return timeline, one-sided 11-month lock-in with forfeiture, unequal notice, and all structural maintenance on the tenant (**High** risk).
+- `sample_fair.txt`: 2-month deposit with 30-day itemized refund, mutual 6-month lock-in, equal 2-month notice, and fair maintenance split (**Low** risk).
+- `sample_borderline.txt`: Reasonable deposit, lock-in, and maintenance, but includes one uncapped, immediate-effect rent escalation clause at the landlord's sole discretion.
+
+**Try the Move-In Certificate**:
+1. Enter a tenant name and property address, upload 2–3 photos, and click **Generate Certificate**.
+2. Note the displayed **Master Batch SHA-256 Hash** and downloaded `move_in_certificate.pdf`.
+3. Alter one photo by a single pixel/byte and re-upload—the master hash changes completely, demonstrating tamper-evidence.
+
+---
+
+## API Reference
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Health check (`{"status": "ok"}`) |
+| `POST` | `/api/audit` | Audits `agreement_text` and returns `AuditResponse` JSON |
+| `POST` | `/api/move-in-certificate` | Accepts `photos` (up to 10), `property_address`, `tenant_name`; returns PDF + `X-Master-Hash` header |
+
+---
+
+## Known Limitations & Honest Scope
+
+- **Stateless by design**: No database, user accounts, or server-side photo storage (hackathon scope).
+- **Single-state grounding**: Legal references are scoped to Karnataka (`Karnataka Rent Act, 1999` and `Transfer of Property Act, 1882`).
+- **Gemini API latency**: Typically 20–50s per audit due to single-call comprehensive JSON generation and upstream model latency.
+
+---
+
+## Team / Attribution
+
+- `[FILL IN: team member names]`
