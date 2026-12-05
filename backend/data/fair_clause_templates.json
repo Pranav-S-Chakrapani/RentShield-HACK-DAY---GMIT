@@ -1,0 +1,26 @@
+{
+  "deposit_return_timeline": {
+    "issue_type": "missing or vague deposit return timeline",
+    "fair_template": "The Security Deposit shall be refunded in full to the Tenant within 30 days of the Tenant vacating the premises and handing over possession, less only itemized deductions for unpaid rent or damages beyond normal wear and tear, with a written statement of such deductions provided to the Tenant."
+  },
+  "maintenance_split": {
+    "issue_type": "all maintenance pushed onto tenant",
+    "fair_template": "Structural repairs, including plumbing, electrical wiring, roof leaks, and seepage, shall be the Landlord's responsibility. Minor day-to-day maintenance, including light fixtures, taps, and small fittings, shall be the Tenant's responsibility."
+  },
+  "notice_period": {
+    "issue_type": "unequal or one-sided notice period",
+    "fair_template": "Either party may terminate this agreement by providing the other party with not less than 2 months' written notice. This notice period applies equally to both the Landlord and the Tenant."
+  },
+  "lock_in_penalty": {
+    "issue_type": "one-sided lock-in with tenant-only penalty",
+    "fair_template": "Both parties agree to a mutual lock-in period of 6 months from the commencement of this agreement, binding equally on the Landlord and the Tenant. Neither party may terminate the agreement within this period except by mutual written consent."
+  },
+  "exit_clause": {
+    "issue_type": "one-sided or discretionary termination rights",
+    "fair_template": "This agreement may be terminated by either the Landlord or the Tenant by providing written notice as specified in the Notice Period clause. Termination by the Landlord outside the grounds recognized under the Karnataka Rent Act, 1999 shall not be valid."
+  },
+  "rent_escalation": {
+    "issue_type": "uncapped or immediate-effect rent increase",
+    "fair_template": "Rent may be increased by a maximum of 5% annually, with not less than 60 days' written notice provided to the Tenant before the increase takes effect."
+  }
+}

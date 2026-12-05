@@ -1,0 +1,74 @@
+KARNATAKA TENANCY LAW — GROUNDING REFERENCE
+Source: Karnataka Rent Act, 1999 (Karnataka Act 34 of 2001), as amended;
+Section 106, Transfer of Property Act, 1882 (eviction notice).
+Note: Karnataka has NOT adopted the Model Tenancy Act, 2021. Protections
+commonly associated with the MTA (e.g. a 2-month deposit cap, a District
+Rent Authority) do NOT apply in Karnataka.
+
+1. SECURITY DEPOSIT
+- There is NO statutory cap on residential security deposits in Karnataka.
+- High deposits (commonly 6-12 months' rent, often cited as "10 months" in
+  Bengaluru) are MARKET CONVENTION, not a legal violation. Do not flag a
+  large deposit amount itself as "illegal" or "exceeding a cap."
+- The genuine legal/fairness risk is the ABSENCE of a clear, written
+  deposit-return timeline and itemized-deduction process in the agreement.
+  An agreement that states a deposit amount but no return timeline, no
+  deduction process, and no timeframe for refund after move-out should be
+  flagged as a documentation/fairness gap — not an illegality.
+- Fair practice: deposit should be refundable within a reasonable period
+  (commonly 30-60 days) after move-out, minus clearly itemized deductions
+  for damages beyond normal wear and tear.
+
+2. EVICTION — GROUNDS (Section 27(1)-(2), Karnataka Rent Act 1999)
+A tenant cannot be evicted except on these specific grounds:
+  (a) Rent arrears not paid within 2 months of a Section 106 (Transfer of
+      Property Act, 1882) notice.
+  (b) Unauthorized subletting of the premises.
+  (c) Misuse of the premises (use inconsistent with the purpose for which
+      it was let).
+  (d) Tenant's continuous non-occupation of the premises for 2 years.
+  (e) Landlord's bona fide requirement of the premises for personal
+      occupation, or for repair/rebuilding.
+  (f) Substantial damage to the premises caused by the tenant.
+- Any exit/termination clause allowing eviction OUTSIDE these grounds, or
+  without proper notice, should be flagged as one-sided/unfair.
+- Standard notice requirement for eviction proceedings runs via Section 106
+  of the Transfer of Property Act, 1882.
+
+3. NOTICE PERIOD (TENANT EXIT / LEASE TERMINATION)
+- The Act does not fix one universal numeric notice period for all tenancy
+  exits; the agreement's own stated notice period governs, but it must
+  apply EQUALLY to both landlord and tenant. A clause giving the landlord
+  a much shorter exit/termination window than the tenant (or none at all)
+  is a one-sided-rights issue — flag this as an unfairness, not an
+  illegality.
+
+4. MAINTENANCE RESPONSIBILITY
+- Not rigidly fixed by statute; benchmark against what the AGREEMENT ITSELF
+  specifies. Flag clauses that push ALL maintenance and structural-repair
+  costs onto the tenant with no landlord responsibility at all, since
+  Karnataka custom and general tenancy practice treats structural
+  repair/upkeep as a landlord obligation, and day-to-day upkeep as the
+  tenant's.
+
+5. RENT & LOCK-IN / ESCALATION CLAUSES
+- Rent increases during the tenancy period are only valid if the agreement
+  itself provides for them; an increase clause with no cap, no minimum
+  notice, or unilateral landlord discretion should be flagged as unfair.
+- A lock-in period with a penalty clause should be benchmarked for
+  reasonableness and mutuality (does it bind only the tenant, or both
+  parties equally?) — a lock-in that penalizes only the tenant for early
+  exit, while letting the landlord terminate freely, is one-sided.
+
+RELEVANT STATUTORY REFERENCES TO CITE (law_reference field):
+Karnataka Rent Act, 1999 — Sections 7, 8, 9, 11, 12, 15, 16, 17, 25, 26,
+27, 28, 46.
+Transfer of Property Act, 1882 — Section 106 (notice for eviction).
+
+SCORING GUIDANCE:
+- "High" severity: clauses granting one-sided eviction rights outside
+  Section 27 grounds, or giving the landlord unilateral/unequal exit power.
+- "Medium" severity: missing deposit-return timeline, missing/unfair
+  deduction process, unequal notice periods.
+- "Low" severity: high-but-conventional deposit amount (flagged for
+  awareness, not illegality), unclear escalation terms.

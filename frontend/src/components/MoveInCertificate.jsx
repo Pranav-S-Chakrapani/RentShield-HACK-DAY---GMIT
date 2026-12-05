@@ -1,0 +1,178 @@
+import { useState } from "react";
+
+const CERT_URL = "http://localhost:8000/api/move-in-certificate";
+
+export default function MoveInCertificate() {
+  const [photos, setPhotos] = useState([]);
+  const [previews, setPreviews] = useState([]);
+  const [propertyAddress, setPropertyAddress] = useState("");
+  const [tenantName, setTenantName] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [masterHash, setMasterHash] = useState("");
+
+  const addFiles = (fileList) => {
+    const incoming = Array.from(fileList || []).slice(0, 10 - photos.length);
+    if (incoming.length === 0) return;
+    const nextPhotos = [...photos, ...incoming].slice(0, 10);
+    setPhotos(nextPhotos);
+    setPreviews(nextPhotos.map((file) => URL.createObjectURL(file)));
+    setError("");
+    setMasterHash("");
+  };
+
+  const handleGenerate = async () => {
+    if (photos.length === 0 || !propertyAddress.trim() || !tenantName.trim()) {
+      return;
+    }
+    setLoading(true);
+    setError("");
+    setMasterHash("");
+    try {
+      const formData = new FormData();
+      photos.forEach((file) => formData.append("photos", file));
+      formData.append("property_address", propertyAddress.trim());
+      formData.append("tenant_name", tenantName.trim());
+
+      const res = await fetch(CERT_URL, {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(
+          errData.detail || `Certificate generation failed (${res.status})`
+        );
+      }
+
+      const hashHeader = res.headers.get("X-Master-Hash") || "";
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "move_in_certificate.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      setMasterHash(hashHeader);
+    } catch (err) {
+      setError(err.message || "Failed to generate certificate.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+      <div>
+        <h2 className="text-base font-semibold text-slate-100">
+          Protect Your Deposit — Move-In Checklist
+        </h2>
+        <p className="mt-1 text-xs text-slate-400">
+          Upload up to 10 move-in photos to generate a SHA-256 timestamped
+          Move-In Condition Certificate PDF.
+        </p>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input
+          type="text"
+          value={tenantName}
+          onChange={(e) => setTenantName(e.target.value)}
+          placeholder="Tenant Full Name"
+          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+        />
+        <input
+          type="text"
+          value={propertyAddress}
+          onChange={(e) => setPropertyAddress(e.target.value)}
+          placeholder="Property Address"
+          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+        />
+      </div>
+
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          addFiles(e.dataTransfer.files);
+        }}
+        className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition ${
+          dragging
+            ? "border-indigo-400 bg-indigo-500/10"
+            : "border-slate-700 bg-slate-950/60"
+        }`}
+      >
+        <p className="text-sm font-medium text-slate-200">
+          Drag &amp; drop move-in photos here ({photos.length}/10)
+        </p>
+        <label className="mt-3 cursor-pointer rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700">
+          Select Photos
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => addFiles(e.target.files)}
+          />
+        </label>
+      </div>
+
+      {previews.length > 0 && (
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+          {previews.map((src, idx) => (
+            <img
+              key={idx}
+              src={src}
+              alt={`Move-in preview ${idx + 1}`}
+              className="h-24 w-full rounded-lg border border-slate-800 object-cover"
+            />
+          ))}
+        </div>
+      )}
+
+      {error && (
+        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
+          {error}
+        </div>
+      )}
+
+      {masterHash && (
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4 text-xs text-emerald-200 space-y-1.5">
+          <p className="font-semibold">
+            Certificate generated. Save this file somewhere safe — it&apos;s
+            your proof.
+          </p>
+          <p className="text-emerald-300/90">Master Batch SHA-256 Hash:</p>
+          <p className="break-all font-mono text-[11px] text-emerald-100">
+            {masterHash}
+          </p>
+        </div>
+      )}
+
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={handleGenerate}
+          disabled={
+            loading ||
+            photos.length === 0 ||
+            !propertyAddress.trim() ||
+            !tenantName.trim()
+          }
+          className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {loading ? "Generating Certificate..." : "Generate Certificate"}
+        </button>
+      </div>
+    </section>
+  );
+}
