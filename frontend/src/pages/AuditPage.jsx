@@ -1,8 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UploadPanel from "../components/UploadPanel";
+import { playClickBeep, playErrorChime } from "../utils/soundFx";
 
 const API_URL = "http://localhost:8000/api/audit";
+const LOG_STEPS = [
+  "[01/03] Extracting rent, deposit, lock-in, notice & maintenance terms...",
+  "[02/03] Benchmarking against Karnataka Rent Act, 1999 & TPA Sec 106...",
+  "[03/03] Generating fair redlines, Kannada summary & negotiation script...",
+];
 
 export default function AuditPage({ setLatestAudit }) {
   const navigate = useNavigate();
@@ -10,9 +16,22 @@ export default function AuditPage({ setLatestAudit }) {
   const [pdfFile, setPdfFile] = useState(null);
   const [inputMode, setInputMode] = useState("text");
   const [loading, setLoading] = useState(false);
+  const [logIndex, setLogIndex] = useState(0);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!loading) {
+      setLogIndex(0);
+      return undefined;
+    }
+    const id = setInterval(() => {
+      setLogIndex((prev) => (prev < LOG_STEPS.length - 1 ? prev + 1 : prev));
+    }, 3500);
+    return () => clearInterval(id);
+  }, [loading]);
+
   const handleRunAudit = async () => {
+    playClickBeep();
     setLoading(true);
     setError("");
     try {
@@ -39,6 +58,7 @@ export default function AuditPage({ setLatestAudit }) {
       setLatestAudit(data);
       navigate("/dashboard", { state: { auditResult: data } });
     } catch (err) {
+      playErrorChime();
       setError(err.message || "Failed to audit agreement.");
     } finally {
       setLoading(false);
@@ -46,12 +66,12 @@ export default function AuditPage({ setLatestAudit }) {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 space-y-6">
+    <div className="mx-auto max-w-4xl px-4 py-6 space-y-5">
       <div>
-        <h1 className="font-display text-3xl font-bold text-white">
+        <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
           Audit Your Rental Agreement
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-600">
           Paste your lease text or upload a PDF to benchmark against Karnataka
           tenancy law.
         </p>
@@ -68,8 +88,16 @@ export default function AuditPage({ setLatestAudit }) {
         loading={loading}
       />
 
+      {loading && (
+        <div className="rounded-xl border border-slate-200 bg-slate-900 p-4 font-pixel text-xs text-emerald-400 space-y-1">
+          {LOG_STEPS.slice(0, logIndex + 1).map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+        </div>
+      )}
+
       {error && (
-        <div className="rounded-xl border border-[#ff2d95]/50 bg-[#ff2d95]/10 p-4 text-sm text-rose-200">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
           {error}
         </div>
       )}

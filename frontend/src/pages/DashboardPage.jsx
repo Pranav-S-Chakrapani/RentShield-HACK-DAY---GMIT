@@ -30,17 +30,17 @@ export default function DashboardPage({ latestAudit, linkedCertificate }) {
 
   if (!result) {
     return (
-      <div className="mx-auto flex min-h-[65vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
-        <h1 className="font-display text-3xl font-bold text-white">
+      <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
+        <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
           No Audit Loaded
         </h1>
-        <p className="mt-2 text-sm text-slate-400">
-          Run an agreement audit first to view your tenancy risk dashboard.
+        <p className="mt-2 text-sm text-slate-600">
+          Run an agreement audit first to view your tenancy risk history &amp; breakdown.
         </p>
         <button
           type="button"
           onClick={() => navigate("/audit")}
-          className="glossy-btn mt-6 rounded-full px-6 py-2.5 text-sm font-semibold text-white"
+          className="mt-6 rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
         >
           Go to /audit
         </button>

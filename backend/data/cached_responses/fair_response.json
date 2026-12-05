@@ -1,0 +1,48 @@
+{
+  "risk_score": 10,
+  "risk_label": "Low",
+  "summary": "This agreement is well-balanced and tenant-friendly, featuring a 30-day deposit refund timeline, mutual lock-in and notice periods, and a fair maintenance split. One minor clarification is recommended to align termination grounds with the Karnataka Rent Act, 1999.",
+  "summary_en": "This agreement is well-balanced and tenant-friendly, featuring a 30-day deposit refund timeline, mutual lock-in and notice periods, and a fair maintenance split. One minor clarification is recommended to align termination grounds with the Karnataka Rent Act, 1999.",
+  "summary_kn": "ಈ ಒಪ್ಪಂದವು ಸಮತೋಲಿತವಾಗಿದೆ ಮತ್ತು ಬಾಡಿಗೆದಾರರಿಗೆ ಅನುಕೂಲಕರವಾಗಿದೆ, ಇದರಲ್ಲಿ 30 ದಿನಗಳ ಠೇವಣಿ ಮರುಪಾವತಿ ಮತ್ತು ಸಮಾನ ನೋಟಿಸ್ ಅವಧಿ ಇದೆ.",
+  "action_items_en": [
+    "Confirm the itemized deduction process is followed at move-out.",
+    "Add a brief reference to Karnataka Rent Act, 1999 Section 27 eviction grounds.",
+    "Keep a signed copy and move-in photos for your records."
+  ],
+  "action_items_kn": [
+    "ಮನೆ ಖಾಲಿ ಮಾಡುವಾಗ ಲಿಖಿತ ಕಡಿತದ ವಿವರಗಳನ್ನು ಪಡೆಯಿರಿ.",
+    "ಕರ್ನಾಟಕ ಬಾಡಿಗೆ ಕಾಯ್ದೆ 1999 ರ ಸೆಕ್ಷನ್ 27 ರ ಉಲ್ಲೇಖವನ್ನು ಸೇರಿಸಿ.",
+    "ಸಹಿ ಮಾಡಿದ ಒಪ್ಪಂದ ಮತ್ತು ಫೋಟೋಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿಡಿ."
+  ],
+  "extracted_terms": {
+    "rent": "Rs. 15,000 per month, payable by the 5th of each month",
+    "deposit": "Rs. 30,000 (2 months' rent), refunded within 30 days with itemized deductions",
+    "lock_in": "6 months mutual lock-in binding on both Landlord and Tenant",
+    "notice_period": "2 months' written notice by either party",
+    "maintenance": "Structural repairs on Landlord; minor day-to-day maintenance on Tenant",
+    "exit_clause": "Mutual 2-month notice; 5% annual rent escalation with 60 days' notice"
+  },
+  "flagged_clauses": [
+    {
+      "clause": "4. Notice Period: Either party must give 2 months' written notice before terminating this agreement.",
+      "issue": "While mutual, the termination clause lacks explicit reference ensuring landlord termination conforms to statutory eviction grounds.",
+      "severity": "medium",
+      "law_reference": "Karnataka Rent Act, 1999 — Section 27; Transfer of Property Act, 1882 — Section 106"
+    }
+  ],
+  "redlines": [
+    {
+      "original_clause": "4. Notice Period: Either party must give 2 months' written notice before terminating this agreement.",
+      "suggested_replacement": "This agreement may be terminated by either the Landlord or the Tenant by providing 2 months' written notice. Termination by the Landlord outside the grounds recognized under the Karnataka Rent Act, 1999 shall not be valid."
+    }
+  ],
+  "negotiation_script": "Dear Mr. Suresh Rao, thank you for preparing a very fair and clear rental agreement for the Church Street flat. Everything looks balanced; I only suggest adding one brief line to Clause 4 noting that landlord termination aligns with the Karnataka Rent Act, 1999. Happy to sign once confirmed.",
+  "category_scores": {
+    "rent_fairness": 100,
+    "deposit_terms": 100,
+    "notice_period": 75,
+    "maintenance_split": 100,
+    "exit_clause_fairness": 75
+  },
+  "partial_failure": []
+}

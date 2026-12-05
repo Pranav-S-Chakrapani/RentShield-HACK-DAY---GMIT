@@ -1,0 +1,84 @@
+{
+  "risk_score": 65,
+  "risk_label": "High",
+  "summary": "This agreement contains heavily one-sided terms, including an 11-month tenant-only lock-in with deposit forfeiture, unequal notice periods, and all structural repairs pushed onto the tenant. Additionally, the 10-month security deposit lacks a written refund timeline and itemized deduction process.",
+  "summary_en": "This agreement contains heavily one-sided terms, including an 11-month tenant-only lock-in with deposit forfeiture, unequal notice periods, and all structural repairs pushed onto the tenant. Additionally, the 10-month security deposit lacks a written refund timeline and itemized deduction process.",
+  "summary_kn": "ಈ ಒಪ್ಪಂದದಲ್ಲಿ ಬಾಡಿಗೆದಾರರಿಗೆ ಅನಾನುಕೂಲವಾದ ಏಕಪಕ್ಷೀಯ ನಿಯಮಗಳಿವೆ, ಇದರಲ್ಲಿ 11 ತಿಂಗಳ ಲಾಕ್-ಇನ್, ಅಸಮಾನ ನೋಟಿಸ್ ಅವಧಿ ಮತ್ತು ಎಲ್ಲಾ ದುರಸ್ತಿ ವೆಚ್ಚಗಳು ಸೇರಿವೆ. 10 ತಿಂಗಳ ಭದ್ರತಾ ಠೇವಣಿಯನ್ನು ಹಿಂದಿರುಗಿಸುವ ಸಮಯದ ಮಿತಿಯನ್ನು ಸಹ ಉಲ್ಲೇಖಿಸಲಾಗಿಲ್ಲ.",
+  "action_items_en": [
+    "Request a written 30-day security deposit refund timeline with itemized deductions.",
+    "Make the 6-month lock-in period and 2-month notice period mutual for both parties.",
+    "Assign structural, plumbing, electrical, and roof repairs to the Landlord."
+  ],
+  "action_items_kn": [
+    "30 ದಿನಗಳಲ್ಲಿ ಠೇವಣಿ ಮರುಪಾವತಿ ಮತ್ತು ಲಿಖಿತ ಕಡಿತದ ವಿವರಗಳನ್ನು ಕೇಳಿ.",
+    "ಲಾಕ್-ಇನ್ ಮತ್ತು ನೋಟಿಸ್ ಅವಧಿಯನ್ನು ಇಬ್ಬರಿಗೂ ಸಮಾನವಾಗಿರುವಂತೆ ಬದಲಾಯಿಸಿ.",
+    "ಕಟ್ಟಡದ ಪ್ರಮುಖ ದುರಸ್ತಿಗಳನ್ನು ಮಾಲೀಕರ ಜವಾಬ್ದಾರಿಯನ್ನಾಗಿ ಮಾಡಿ."
+  ],
+  "extracted_terms": {
+    "rent": "Rs. 12,000 per month, payable by the 5th of each month",
+    "deposit": "Rs. 1,20,000 (10 months' rent), interest-free, no fixed return timeline",
+    "lock_in": "11 months for Tenant only with full deposit forfeiture; Landlord may terminate with 15 days' notice",
+    "notice_period": "2 months' written notice from Tenant; none from Landlord",
+    "maintenance": "All repairs including structural, plumbing, electrical, and roof leaks on Tenant",
+    "exit_clause": "Deposit returned at Landlord's discretion with no fixed timeline"
+  },
+  "flagged_clauses": [
+    {
+      "clause": "2. Security Deposit: The Tenant shall pay Rs. 1,20,000 (10 months' rent) as interest-free security deposit at the time of signing.",
+      "issue": "The deposit is high relative to market norms; the absence of a written return timeline is the actual compliance/fairness risk, not the amount.",
+      "severity": "low",
+      "law_reference": "Karnataka Rent Act, 1999 — Section 11"
+    },
+    {
+      "clause": "3. Lock-in Period: The Tenant shall not vacate the premises for a period of 11 months. If the Tenant vacates before this period, the entire security deposit shall stand forfeited. The Landlord may terminate this agreement at any time with 15 days' written notice.",
+      "issue": "The lock-in penalty is completely one-sided, penalizing only the tenant with full deposit forfeiture while allowing the landlord to terminate on 15 days' notice.",
+      "severity": "high",
+      "law_reference": "Karnataka Rent Act, 1999 — Section 27; Transfer of Property Act, 1882 — Section 106"
+    },
+    {
+      "clause": "4. Notice Period: The Tenant must give 2 months' written notice before vacating. No notice period is required from the Landlord.",
+      "issue": "The notice period lacks mutuality and grants unilateral termination power to the landlord without notice.",
+      "severity": "high",
+      "law_reference": "Transfer of Property Act, 1882 — Section 106"
+    },
+    {
+      "clause": "5. Maintenance: All repairs, including structural repairs, plumbing, electrical wiring, and roof leaks, shall be the sole responsibility of the Tenant.",
+      "issue": "Shifting all structural repairs, plumbing, wiring, and roofing onto the tenant is contrary to customary Karnataka tenancy practice.",
+      "severity": "medium",
+      "law_reference": "Karnataka Rent Act, 1999 — Section 25"
+    },
+    {
+      "clause": "6. Exit Clause: Upon termination, the deposit shall be returned at the Landlord's discretion, with no fixed timeline.",
+      "issue": "The absence of a defined refund timeline and clear itemized deduction mechanism creates substantial fairness risk.",
+      "severity": "medium",
+      "law_reference": "Karnataka Rent Act, 1999 — Section 11"
+    }
+  ],
+  "redlines": [
+    {
+      "original_clause": "3. Lock-in Period: The Tenant shall not vacate the premises for a period of 11 months. If the Tenant vacates before this period, the entire security deposit shall stand forfeited. The Landlord may terminate this agreement at any time with 15 days' written notice.",
+      "suggested_replacement": "Both parties agree to a mutual lock-in period of 6 months from the commencement of this agreement, binding equally on the Landlord and the Tenant. Neither party may terminate the agreement within this period except by mutual written consent."
+    },
+    {
+      "original_clause": "4. Notice Period: The Tenant must give 2 months' written notice before vacating. No notice period is required from the Landlord.",
+      "suggested_replacement": "Either party may terminate this agreement by providing the other party with not less than 2 months' written notice. This notice period applies equally to both the Landlord and the Tenant."
+    },
+    {
+      "original_clause": "5. Maintenance: All repairs, including structural repairs, plumbing, electrical wiring, and roof leaks, shall be the sole responsibility of the Tenant.",
+      "suggested_replacement": "Structural repairs, including plumbing, electrical wiring, roof leaks, and seepage, shall be the Landlord's responsibility. Minor day-to-day maintenance, including light fixtures, taps, and small fittings, shall be the Tenant's responsibility."
+    },
+    {
+      "original_clause": "6. Exit Clause: Upon termination, the deposit shall be returned at the Landlord's discretion, with no fixed timeline.",
+      "suggested_replacement": "The Security Deposit shall be refunded in full to the Tenant within 30 days of the Tenant vacating the premises and handing over possession, less only itemized deductions for unpaid rent or damages beyond normal wear and tear, with a written statement of such deductions provided to the Tenant."
+    }
+  ],
+  "negotiation_script": "Dear Mr. Ramesh Gowda, thank you for sharing the rental agreement for the Vijayanagar flat. Before signing, I would like to propose a few standard adjustments so the terms are balanced for both of us: making the 6-month lock-in and 2-month notice period mutual, keeping structural/plumbing/electrical repairs under landlord responsibility while I handle day-to-day upkeep, and adding a 30-day timeline for returning the Rs. 1,20,000 security deposit with itemized deductions if any. Please let me know if these updates work for you so we can finalize.",
+  "category_scores": {
+    "rent_fairness": 100,
+    "deposit_terms": 65,
+    "notice_period": 60,
+    "maintenance_split": 75,
+    "exit_clause_fairness": 35
+  },
+  "partial_failure": []
+}

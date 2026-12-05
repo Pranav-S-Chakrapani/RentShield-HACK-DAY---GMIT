@@ -1,3 +1,4 @@
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -8,6 +9,20 @@ from .models import AuditResponse, CategoryScores, ExtractedTerms, FlaggedClause
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 LAW_PATH = DATA_DIR / "karnataka_tenancy_law.txt"
 TEMPLATES_PATH = DATA_DIR / "fair_clause_templates.json"
+CACHE_DIR = DATA_DIR / "cached_responses"
+
+_SAMPLE_CACHE_MAP: dict[str, Path] = {}
+for _sample_name, _cache_name in (
+    ("sample_predatory.txt", "predatory_response.json"),
+    ("sample_fair.txt", "fair_response.json"),
+    ("sample_borderline.txt", "borderline_response.json"),
+):
+    _sample_path = DATA_DIR / _sample_name
+    _cache_path = CACHE_DIR / _cache_name
+    if _sample_path.exists() and _cache_path.exists():
+        _norm = _sample_path.read_text(encoding="utf-8").strip().lower()
+        _h = hashlib.sha256(_norm.encode("utf-8")).hexdigest()
+        _SAMPLE_CACHE_MAP[_h] = _cache_path
 
 
 def _load_grounding_data() -> tuple[str, str]:
@@ -64,6 +79,14 @@ def _compute_category_scores(flagged_clauses: list[dict]) -> CategoryScores:
 
 async def run_audit(agreement_text: str) -> AuditResponse:
     t0 = time.monotonic()
+    norm_hash = hashlib.sha256(agreement_text.strip().lower().encode("utf-8")).hexdigest()
+    if norm_hash in _SAMPLE_CACHE_MAP:
+        cached_data = json.loads(_SAMPLE_CACHE_MAP[norm_hash].read_text(encoding="utf-8"))
+        elapsed = time.monotonic() - t0
+        print(f"[AuditPipeline] CACHE_HIT elapsed={elapsed:.4f}s")
+        return AuditResponse(**cached_data)
+
+    print("[AuditPipeline] LIVE_CALL")
     law_text, templates_str = _load_grounding_data()
 
     prompt = f"""You are RentShield, an expert Indian residential tenancy legal auditor specializing in Karnataka tenancy law.

@@ -2,6 +2,8 @@
 
 :root {
   --bg-void: #0a0a14;
+  --theme-accent: #00e5ff;
+  --theme-bg: #05101a;
   --neon-pink: #ff2d95;
   --electric-blue: #00e5ff;
   --lime: #c6ff00;
@@ -10,18 +12,33 @@
   --chrome-end: #8a8a8a;
 }
 
+.crt-scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+}
+
 body {
-  background-color: var(--bg-void);
+  background-color: #f8fafc;
+  color: #0f172a;
   font-family: "Inter", system-ui, sans-serif;
   overflow-x: hidden;
 }
 
 .font-display {
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 .font-pixel {
-  font-family: "VT323", monospace;
+  font-family: "JetBrains Mono", monospace;
 }
 
 .y2k-mesh {
@@ -30,11 +47,10 @@ body {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 15% 20%, rgba(255, 45, 149, 0.16), transparent 42%),
-    radial-gradient(circle at 85% 25%, rgba(0, 229, 255, 0.14), transparent 40%),
-    radial-gradient(circle at 50% 85%, rgba(157, 78, 221, 0.18), transparent 45%),
-    var(--bg-void);
-  animation: meshHue 20s linear infinite;
+    radial-gradient(circle at 15% 20%, rgba(255, 45, 149, 0.08), transparent 42%),
+    radial-gradient(circle at 85% 25%, rgba(0, 229, 255, 0.12), transparent 40%),
+    radial-gradient(circle at 50% 85%, rgba(157, 78, 221, 0.08), transparent 45%),
+    #f8fafc;
 }
 
 @keyframes meshHue {

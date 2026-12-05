@@ -9,7 +9,9 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-load_dotenv()
+load_dotenv(override=True)
+_loaded_key = os.getenv("GEMINI_API_KEY") or ""
+print(f"[Gemini] Loaded GEMINI_API_KEY=...{_loaded_key[-4:] if len(_loaded_key) >= 4 else 'NONE'}")
 
 MODEL_NAME = "gemini-flash-latest"
 TIMEOUT_MS = 60_000  # 60s timeout in milliseconds per google-genai HttpOptions(timeout=...)

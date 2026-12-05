@@ -70,6 +70,12 @@ async def audit_agreement(request: Request) -> AuditResponse:
     try:
         return await run_audit(agreement_text)
     except Exception as exc:
+        msg = str(exc)
+        if any(code in msg for code in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE", "504", "DEADLINE_EXCEEDED")):
+            raise HTTPException(
+                status_code=503,
+                detail="Live API temporarily unavailable — quota or rate limit reached. Try again shortly, or use one of the three demo sample agreements in backend/data/ for an instant result.",
+            ) from exc
         raise HTTPException(
             status_code=500,
             detail=f"Audit failed: {exc}",

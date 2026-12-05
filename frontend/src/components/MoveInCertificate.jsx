@@ -85,12 +85,12 @@ export default function MoveInCertificate({ auditResult, onCertificateGenerated 
   };
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+    <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4 shadow-sm">
       <div>
-        <h2 className="text-base font-semibold text-slate-100">
+        <h2 className="text-base font-semibold text-slate-900">
           Protect Your Deposit — Move-In Checklist
         </h2>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-600">
           Upload up to 10 move-in photos to generate a SHA-256 timestamped
           Move-In Condition Certificate PDF.
         </p>
@@ -102,14 +102,14 @@ export default function MoveInCertificate({ auditResult, onCertificateGenerated 
           value={tenantName}
           onChange={(e) => setTenantName(e.target.value)}
           placeholder="Tenant Full Name"
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+          className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
         />
         <input
           type="text"
           value={propertyAddress}
           onChange={(e) => setPropertyAddress(e.target.value)}
           placeholder="Property Address"
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+          className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
         />
       </div>
 
@@ -126,14 +126,14 @@ export default function MoveInCertificate({ auditResult, onCertificateGenerated 
         }}
         className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition ${
           dragging
-            ? "border-indigo-400 bg-indigo-500/10"
-            : "border-slate-700 bg-slate-950/60"
+            ? "border-indigo-500 bg-indigo-50"
+            : "border-slate-300 bg-slate-50"
         }`}
       >
-        <p className="text-sm font-medium text-slate-200">
+        <p className="text-sm font-medium text-slate-700">
           Drag &amp; drop move-in photos here ({photos.length}/10)
         </p>
-        <label className="mt-3 cursor-pointer rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700">
+        <label className="mt-3 cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-100">
           Select Photos
           <input
             type="file"
