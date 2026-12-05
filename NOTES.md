@@ -21,3 +21,7 @@
    - Corrected a prior misstatement: Karnataka has NOT adopted the Model Tenancy Act, 2021 and has NO statutory cap on residential security deposits. Updated `audit_engine.py` instructions so deposit size is not flagged as "illegal" or "exceeding a cap"; instead, the absence of a written return timeline and itemized deduction process is flagged as the actual fairness/documentation risk.
 10. **Sample Agreements & Fair Clause Templates (`backend/data/`)**:
     - Added `sample_predatory.txt`, `sample_fair.txt`, and `sample_borderline.txt`, and replaced `fair_clause_templates.json` with the curated 6-template dictionary.
+11. **PDF Audit Upload & Linked Risk-Aware Certificate**:
+    - Added `pypdf` to `requirements.txt` and updated `POST /api/audit` to accept either `multipart/form-data` (`agreement_file`) or JSON (`agreement_text`), returning a `400` if PDF text extraction fails or is empty.
+    - Updated `POST /api/move-in-certificate` and `certificate_generator.py` to add a `VALIDATION SUMMARY` box and an optional `audit_summary` JSON field rendering a color-coded `LINKED TENANCY RISK SUMMARY` section.
+    - Updated `UploadPanel.jsx`, `MoveInCertificate.jsx`, and `App.jsx` with a Paste Text / Upload PDF toggle, live validation checklist gating the Generate button, and an opt-in checkbox (checked by default) to link the audit summary.

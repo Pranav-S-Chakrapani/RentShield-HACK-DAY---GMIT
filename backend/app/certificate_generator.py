@@ -3,16 +3,25 @@ import io
 from datetime import datetime, timezone
 
 from PIL import Image, UnidentifiedImageError
+from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import inch
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
+
+RISK_COLORS = {
+    "Low": colors.HexColor("#10b981"),
+    "Moderate": colors.HexColor("#f59e0b"),
+    "High": colors.HexColor("#f97316"),
+    "Critical": colors.HexColor("#ef4444"),
+}
 
 
 def generate_move_in_certificate(
     photos: list[tuple[str, bytes]],
     property_address: str,
     tenant_name: str,
+    audit_summary: dict | None = None,
 ) -> tuple[bytes, str]:
     """Hash move-in photos, build thumbnails, compute master hash, and render PDF."""
     if not photos:
@@ -63,6 +72,7 @@ def generate_move_in_certificate(
     margin = 0.65 * inch
     y = page_h - margin
 
+    # Title & Tenant Info
     c.setFont("Helvetica-Bold", 18)
     c.drawString(margin, y, "Move-In Condition Certificate")
     y -= 24
@@ -73,15 +83,74 @@ def generate_move_in_certificate(
     c.drawString(margin, y, f"Property Address: {property_address}")
     y -= 15
     c.drawString(margin, y, f"Generated (UTC): {generation_ts}")
-    y -= 22
+    y -= 20
 
-    c.setFont("Helvetica-Bold", 10)
-    c.drawString(margin, y, "Master Batch SHA-256 Hash:")
-    y -= 14
-    c.setFont("Courier", 8.5)
-    c.drawString(margin, y, master_hash)
-    y -= 22
+    # VALIDATION SUMMARY box near top
+    box_h = 54
+    c.setStrokeColor(colors.HexColor("#334155"))
+    c.setFillColor(colors.HexColor("#f8fafc"))
+    c.rect(margin, y - box_h, page_w - 2 * margin, box_h, stroke=1, fill=1)
+    c.setFillColor(colors.black)
+    c.setFont("Helvetica-Bold", 9.5)
+    c.drawString(margin + 8, y - 14, "VALIDATION SUMMARY")
+    c.setFont("Helvetica", 8.5)
+    c.drawString(
+        margin + 8,
+        y - 28,
+        f"Photos Processed: {len(processed_items)} | All SHA-256 hashes computed successfully.",
+    )
+    c.setFont("Courier", 7.5)
+    c.drawString(margin + 8, y - 42, f"Master Hash: {master_hash}")
+    y -= box_h + 18
 
+    # Optional LINKED TENANCY RISK SUMMARY
+    if audit_summary:
+        if y < 180:
+            c.showPage()
+            y = page_h - margin
+
+        c.setFont("Helvetica-Bold", 11)
+        c.drawString(margin, y, "LINKED TENANCY RISK SUMMARY")
+        y -= 16
+
+        r_score = audit_summary.get("risk_score", 0)
+        r_label = str(audit_summary.get("risk_label", "Moderate"))
+        r_color = RISK_COLORS.get(r_label, colors.black)
+        c.setFillColor(r_color)
+        c.setFont("Helvetica-Bold", 11)
+        c.drawString(margin, y, f"Risk Score: {r_score}/100 ({r_label} Risk)")
+        c.setFillColor(colors.black)
+        y -= 16
+
+        for fc in audit_summary.get("flagged_clauses", []):
+            if y < 90:
+                c.showPage()
+                y = page_h - margin
+            sev = str(fc.get("severity", "medium")).upper()
+            issue = str(fc.get("issue", ""))[:110]
+            law_ref = str(fc.get("law_reference", ""))[:60]
+            c.setFont("Helvetica-Bold", 8)
+            c.drawString(margin, y, f"[{sev}]")
+            c.setFont("Helvetica", 8)
+            c.drawString(margin + 46, y, f"{issue} ({law_ref})")
+            y -= 12
+
+        audit_ts = audit_summary.get("timestamp", generation_ts)
+        c.setFont("Helvetica-Oblique", 8)
+        c.drawString(
+            margin,
+            y - 2,
+            f"This risk summary reflects the tenancy agreement reviewed on {audit_ts}.",
+        )
+        y -= 11
+        c.drawString(
+            margin,
+            y,
+            "Combined with the move-in photo evidence below, this certificate documents both the agreement's known risk factors and the verified property condition at move-in.",
+        )
+        y -= 20
+
+    # Photo Thumbnails & Hashes
     for idx, item in enumerate(processed_items, start=1):
         if y < 190:
             c.showPage()

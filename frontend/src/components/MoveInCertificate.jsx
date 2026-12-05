@@ -2,15 +2,21 @@ import { useState } from "react";
 
 const CERT_URL = "http://localhost:8000/api/move-in-certificate";
 
-export default function MoveInCertificate() {
+export default function MoveInCertificate({ auditResult }) {
   const [photos, setPhotos] = useState([]);
   const [previews, setPreviews] = useState([]);
   const [propertyAddress, setPropertyAddress] = useState("");
   const [tenantName, setTenantName] = useState("");
+  const [includeAudit, setIncludeAudit] = useState(true);
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [masterHash, setMasterHash] = useState("");
+
+  const hasName = Boolean(tenantName.trim());
+  const hasAddress = Boolean(propertyAddress.trim());
+  const hasPhotos = photos.length >= 1 && photos.length <= 10;
+  const canGenerate = !loading && hasName && hasAddress && hasPhotos;
 
   const addFiles = (fileList) => {
     const incoming = Array.from(fileList || []).slice(0, 10 - photos.length);
@@ -23,9 +29,7 @@ export default function MoveInCertificate() {
   };
 
   const handleGenerate = async () => {
-    if (photos.length === 0 || !propertyAddress.trim() || !tenantName.trim()) {
-      return;
-    }
+    if (!canGenerate) return;
     setLoading(true);
     setError("");
     setMasterHash("");
@@ -34,6 +38,18 @@ export default function MoveInCertificate() {
       photos.forEach((file) => formData.append("photos", file));
       formData.append("property_address", propertyAddress.trim());
       formData.append("tenant_name", tenantName.trim());
+
+      if (auditResult && includeAudit) {
+        formData.append(
+          "audit_summary",
+          JSON.stringify({
+            risk_score: auditResult.risk_score,
+            risk_label: auditResult.risk_label,
+            flagged_clauses: auditResult.flagged_clauses || [],
+            timestamp: new Date().toISOString(),
+          })
+        );
+      }
 
       const res = await fetch(CERT_URL, {
         method: "POST",
@@ -139,6 +155,35 @@ export default function MoveInCertificate() {
         </div>
       )}
 
+      {auditResult && (
+        <label className="flex items-center gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-200">
+          <input
+            type="checkbox"
+            checked={includeAudit}
+            onChange={(e) => setIncludeAudit(e.target.checked)}
+            className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-indigo-500"
+          />
+          <span>
+            Include my audit risk summary in this certificate (recommended)
+          </span>
+        </label>
+      )}
+
+      <div className="flex flex-wrap gap-3 text-xs">
+        <span className={hasName ? "text-emerald-400" : "text-slate-500"}>
+          {hasName ? "✓" : "○"} Tenant name provided
+        </span>
+        <span className={hasAddress ? "text-emerald-400" : "text-slate-500"}>
+          {hasAddress ? "✓" : "○"} Property address provided
+        </span>
+        <span className={hasPhotos ? "text-emerald-400" : "text-slate-500"}>
+          {hasPhotos ? "✓" : "○"} 1-10 photos selected
+        </span>
+        {auditResult && (
+          <span className="text-emerald-400">✓ Audit risk summary available</span>
+        )}
+      </div>
+
       {error && (
         <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
           {error}
@@ -162,12 +207,7 @@ export default function MoveInCertificate() {
         <button
           type="button"
           onClick={handleGenerate}
-          disabled={
-            loading ||
-            photos.length === 0 ||
-            !propertyAddress.trim() ||
-            !tenantName.trim()
-          }
+          disabled={!canGenerate}
           className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Generating Certificate..." : "Generate Certificate"}

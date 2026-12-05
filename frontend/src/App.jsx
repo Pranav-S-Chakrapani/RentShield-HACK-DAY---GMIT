@@ -11,6 +11,8 @@ const API_URL = "http://localhost:8000/api/audit";
 
 export default function App() {
   const [agreementText, setAgreementText] = useState("");
+  const [pdfFile, setPdfFile] = useState(null);
+  const [inputMode, setInputMode] = useState("text");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -19,11 +21,21 @@ export default function App() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agreement_text: agreementText }),
-      });
+      let response;
+      if (inputMode === "pdf" && pdfFile) {
+        const formData = new FormData();
+        formData.append("agreement_file", pdfFile);
+        response = await fetch(API_URL, {
+          method: "POST",
+          body: formData,
+        });
+      } else {
+        response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ agreement_text: agreementText }),
+        });
+      }
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
         throw new Error(errData.detail || `Server error (${response.status})`);
@@ -53,6 +65,10 @@ export default function App() {
           <UploadPanel
             agreementText={agreementText}
             setAgreementText={setAgreementText}
+            pdfFile={pdfFile}
+            setPdfFile={setPdfFile}
+            mode={inputMode}
+            setMode={setInputMode}
             onRunAudit={handleRunAudit}
             loading={loading}
           />
@@ -109,7 +125,7 @@ export default function App() {
             </div>
           )}
 
-          <MoveInCertificate />
+          <MoveInCertificate auditResult={result} />
         </div>
       </div>
     </div>

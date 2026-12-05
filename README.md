@@ -14,14 +14,14 @@ Indian tenants routinely sign residential rental agreements containing unfair or
 
 ## What RentShield Does
 
-- **Paste-and-Audit**: Paste any residential rental agreement text and get a structured risk audit.
+- **Paste-or-PDF Audit**: Paste residential rental agreement text OR upload a `.pdf` rental agreement (extracted server-side via `pypdf`) to get a structured risk audit.
 - **Karnataka Rent Act, 1999 Grounding**: Benchmarks extracted terms against `backend/data/karnataka_tenancy_law.txt` (Karnataka Rent Act, 1999 and Transfer of Property Act, 1882 Section 106).
 - **Weighted Risk Scoring**: Computes a deterministic 0–100 `risk_score` (`high = +20`, `medium = +10`, `low = +5`, capped at `100`) mapped to `Low`, `Moderate`, `High`, or `Critical`.
 - **Clause-by-Clause Flagging**: Lists each risky clause with severity (`low` / `medium` / `high`), plain-English issue, and statutory `law_reference`.
 - **Fair Redline Suggestions**: Adapts curated templates from `backend/data/fair_clause_templates.json` into copyable replacement clauses.
 - **Bilingual Summary & Action Items**: Generates an English and Kannada (`ಕನ್ನಡ`) summary plus top 3 action items, switchable client-side with zero re-fetch.
 - **Negotiation Message**: Drafts a polite, firm 100–150 word WhatsApp/email message to the landlord proposing the redlines.
-- **The Differentiator — Move-In Condition Certificate**: Tenants upload up to 10 move-in photos; the backend hashes each photo's raw bytes with SHA-256 + UTC ISO 8601 timestamp, combines all digests into a master batch SHA-256 hash, and returns a downloadable **Move-In Condition Certificate** PDF (`reportlab`) with embedded thumbnails and hashes. Changing even a single byte of any photo invalidates the master hash.
+- **The Differentiator — Linked Risk-Aware Move-In Certificate**: Tenants upload up to 10 move-in photos; the backend hashes each photo's raw bytes with SHA-256 + UTC ISO 8601 timestamp, combines all digests into a master batch SHA-256 hash, and returns a downloadable **Move-In Condition Certificate** PDF (`reportlab`) with a **VALIDATION SUMMARY** box, an optional **LINKED TENANCY RISK SUMMARY** (color-coded risk score + flagged clauses from the prior audit), and embedded photo thumbnails + hashes. Changing even a single byte of any photo invalidates the master hash.
 
 ---
 

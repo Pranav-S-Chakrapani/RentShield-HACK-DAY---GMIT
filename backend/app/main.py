@@ -1,8 +1,10 @@
 import io
+import json
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from pypdf import PdfReader
 
 from .audit_engine import run_audit
 from .certificate_generator import generate_move_in_certificate
@@ -25,10 +27,48 @@ def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post("/api/audit", response_model=AuditResponse)
-async def audit_agreement(request: AuditRequest) -> AuditResponse:
+def _extract_pdf_text(raw_bytes: bytes) -> str:
     try:
-        return await run_audit(request.agreement_text)
+        reader = PdfReader(io.BytesIO(raw_bytes))
+        pages_text = [page.extract_text() or "" for page in reader.pages]
+        return "\n".join(pages_text).strip()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="Could not extract readable text from this PDF. Try pasting the text directly instead.",
+        ) from exc
+
+
+@app.post("/api/audit", response_model=AuditResponse)
+async def audit_agreement(request: Request) -> AuditResponse:
+    content_type = request.headers.get("content-type", "")
+    agreement_text = ""
+
+    if "multipart/form-data" in content_type:
+        form = await request.form()
+        agreement_file = form.get("agreement_file")
+        if not agreement_file or not hasattr(agreement_file, "read"):
+            raise HTTPException(
+                status_code=400,
+                detail="Could not extract readable text from this PDF. Try pasting the text directly instead.",
+            )
+        raw_bytes = await agreement_file.read()
+        agreement_text = _extract_pdf_text(raw_bytes)
+        if not agreement_text:
+            raise HTTPException(
+                status_code=400,
+                detail="Could not extract readable text from this PDF. Try pasting the text directly instead.",
+            )
+    else:
+        try:
+            body = await request.json()
+            parsed = AuditRequest(**body)
+            agreement_text = parsed.agreement_text
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail=f"Invalid request body: {exc}") from exc
+
+    try:
+        return await run_audit(agreement_text)
     except Exception as exc:
         raise HTTPException(
             status_code=500,
@@ -41,7 +81,15 @@ async def create_move_in_certificate(
     photos: list[UploadFile] = File(...),
     property_address: str = Form(...),
     tenant_name: str = Form(...),
+    audit_summary: str | None = Form(None),
 ) -> StreamingResponse:
+    parsed_summary: dict | None = None
+    if audit_summary:
+        try:
+            parsed_summary = json.loads(audit_summary)
+        except json.JSONDecodeError as exc:
+            raise HTTPException(status_code=400, detail="Invalid audit_summary JSON.") from exc
+
     photo_payloads: list[tuple[str, bytes]] = []
     for photo in photos:
         raw_bytes = await photo.read()
@@ -52,6 +100,7 @@ async def create_move_in_certificate(
             photos=photo_payloads,
             property_address=property_address,
             tenant_name=tenant_name,
+            audit_summary=parsed_summary,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
