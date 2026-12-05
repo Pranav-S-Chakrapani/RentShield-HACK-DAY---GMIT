@@ -3,25 +3,25 @@ import { useLocation } from "react-router-dom";
 import { playClickBeep } from "../utils/soundFx";
 
 export const THEMES = {
-  cyan: {
-    label: "Electric Cyan",
-    accent: "#00e5ff",
-    bg: "#05101a",
+  terracotta: {
+    label: "Warm Terracotta",
+    accent: "#e8622c",
+    bg: "#faf6f0",
   },
-  pink: {
-    label: "Hyper Pink Grid",
-    accent: "#ff007f",
-    bg: "#12001a",
+  saffron: {
+    label: "Saffron Sand",
+    accent: "#d97706",
+    bg: "#fbf7ef",
   },
-  violet: {
-    label: "Cyber Violet Mesh",
-    accent: "#7b2cbf",
-    bg: "#0a041a",
+  clay: {
+    label: "Earthy Clay",
+    accent: "#b45309",
+    bg: "#f7f2ea",
   },
-  win95: {
-    label: "Win95 Retro Dark",
-    accent: "#c0c0c0",
-    bg: "#0a0a14",
+  cream: {
+    label: "Classic Cream",
+    accent: "#1a1a1a",
+    bg: "#faf6f0",
   },
 };
 
@@ -43,19 +43,19 @@ export default function TopStatusBar({
   const secs = String(uptime % 60).padStart(2, "0");
 
   return (
-    <div className="border-b border-slate-200 bg-white/85 px-4 py-1.5 text-xs text-slate-700 backdrop-blur-md">
+    <div className="border-b border-[#e5ddd1] bg-[#faf6f0]/90 px-4 py-1.5 text-xs text-[#1a1a1a] backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <span className="font-pixel text-base font-bold tracking-wider text-indigo-700">
+          <span className="font-pixel text-sm font-bold tracking-wider text-[#e8622c]">
             ◆ Rental Shield
           </span>
-          <span className="font-pixel hidden sm:inline rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-slate-700">
-            y2k://projects/rentshield{location.pathname === "/" ? "" : location.pathname}
+          <span className="font-pixel hidden sm:inline rounded border border-[#dfd5c7] bg-[#f3ece2] px-2 py-0.5 text-[#6b6560]">
+            rentshield://india{location.pathname === "/" ? "" : location.pathname}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-pixel text-sm text-slate-400">
+          <span className="font-pixel text-xs text-[#6b6560]">
             UPTIME {mins}:{secs}
           </span>
           <button
@@ -64,10 +64,10 @@ export default function TopStatusBar({
               playClickBeep();
               setCrtEnabled((p) => !p);
             }}
-            className={`rounded border px-2 py-0.5 font-pixel text-sm transition ${
+            className={`rounded border px-2 py-0.5 font-pixel text-xs transition ${
               crtEnabled
-                ? "border-[var(--theme-accent)] bg-[var(--theme-accent)]/15 text-[var(--theme-accent)]"
-                : "border-slate-700 bg-slate-900 text-slate-400"
+                ? "border-[#e8622c] bg-[#e8622c]/10 text-[#e8622c]"
+                : "border-[#dfd5c7] bg-[#f3ece2] text-[#6b6560]"
             }`}
           >
             CRT: {crtEnabled ? "ON" : "OFF"}
@@ -79,7 +79,7 @@ export default function TopStatusBar({
               playClickBeep();
               setThemeKey(e.target.value);
             }}
-            className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-pixel text-sm text-slate-200 focus:outline-none"
+            className="rounded border border-[#dfd5c7] bg-[#f3ece2] px-2 py-0.5 font-pixel text-xs text-[#1a1a1a] focus:outline-none"
           >
             {Object.entries(THEMES).map(([k, t]) => (
               <option key={k} value={k}>

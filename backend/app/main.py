@@ -4,10 +4,12 @@ import json
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
 from pypdf import PdfReader
 
 from .audit_engine import run_audit
 from .certificate_generator import generate_move_in_certificate
+from .gemini_client import ask_legal_bot
 from .models import AuditRequest, AuditResponse
 
 app = FastAPI(title="RentShield API", version="0.1.0")
@@ -127,3 +129,14 @@ async def create_move_in_certificate(
             "X-Master-Hash": master_hash,
         },
     )
+
+
+class ChatRequest(BaseModel):
+    message: str
+    jurisdiction: str = "karnataka"
+
+
+@app.post("/api/chat")
+def chat_endpoint(request: ChatRequest) -> dict[str, str]:
+    reply = ask_legal_bot(request.message, request.jurisdiction)
+    return {"reply": reply}

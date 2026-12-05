@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export default function ThreeBackground({ accentColor = "#00e5ff" }) {
+export default function ThreeBackground({ accentColor = "#e8622c" }) {
   const mountRef = useRef(null);
 
   useEffect(() => {
@@ -23,42 +23,12 @@ export default function ThreeBackground({ accentColor = "#00e5ff" }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     container.appendChild(renderer.domElement);
 
-    // Neon wireframe perspective grid
-    const grid = new THREE.GridHelper(60, 40, accentColor, accentColor);
+    // Warm perspective wireframe grid only (no 3D shapes)
+    const grid = new THREE.GridHelper(60, 40, accentColor, "#c4b8aa");
     grid.position.y = -3.5;
-    grid.material.opacity = 0.28;
+    grid.material.opacity = 0.18;
     grid.material.transparent = true;
     scene.add(grid);
-
-    // Floating low-poly geometries
-    const wireMat = new THREE.MeshBasicMaterial({
-      color: accentColor,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.45,
-    });
-    const chromeMat = new THREE.MeshStandardMaterial({
-      color: 0xe8e8e8,
-      metalness: 0.9,
-      roughness: 0.2,
-    });
-
-    const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), wireMat);
-    ico.position.set(-5.5, 2.2, -3);
-    scene.add(ico);
-
-    const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 16), chromeMat);
-    sphere.position.set(5.5, 2.5, -4);
-    scene.add(sphere);
-
-    const pyramid = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.8, 4), wireMat);
-    pyramid.position.set(0, 3.8, -6);
-    scene.add(pyramid);
-
-    const light = new THREE.DirectionalLight(0xffffff, 1.5);
-    light.position.set(5, 10, 7);
-    scene.add(light);
-    scene.add(new THREE.AmbientLight(0x8888ff, 0.6));
 
     let mouseX = 0;
     let mouseY = 0;
@@ -79,13 +49,10 @@ export default function ThreeBackground({ accentColor = "#00e5ff" }) {
     const animate = () => {
       animId = requestAnimationFrame(animate);
       if (!reducedMotion) {
-        ico.rotation.x += 0.004;
-        ico.rotation.y += 0.006;
-        sphere.rotation.y += 0.005;
-        pyramid.rotation.y -= 0.006;
-        grid.position.z = (grid.position.z + 0.03) % 1.5;
-        camera.position.x += (mouseX * 1.2 - camera.position.x) * 0.04;
-        camera.position.y += (3.5 - mouseY * 0.8 - camera.position.y) * 0.04;
+        // Slow, calm continuous drift
+        grid.position.z = (grid.position.z + 0.008) % 1.5;
+        camera.position.x += (mouseX * 0.6 - camera.position.x) * 0.02;
+        camera.position.y += (3.5 - mouseY * 0.4 - camera.position.y) * 0.02;
         camera.lookAt(0, 0, -2);
       }
       renderer.render(scene, camera);

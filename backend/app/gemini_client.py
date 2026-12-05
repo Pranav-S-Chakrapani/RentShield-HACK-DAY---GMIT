@@ -71,3 +71,43 @@ def generate_json(prompt: str) -> dict[str, Any]:
             last_error = exc
 
     raise RuntimeError(f"Gemini JSON generation failed after 2 attempts: {last_error}")
+
+
+CHAT_FALLBACK = (
+    "Hmm, I couldn't reach my legal brain just now — try the Audit page for a "
+    "full law-grounded risk report instead!"
+)
+
+
+def ask_legal_bot(message: str, jurisdiction: str = "karnataka") -> str:
+    """Answer a tenancy question grounded in the selected state's law file."""
+    from .audit_engine import _load_grounding_data
+
+    try:
+        api_key = os.getenv("GEMINI_API_KEY")
+        if not api_key:
+            return CHAT_FALLBACK
+
+        law_text, _ = _load_grounding_data(jurisdiction)
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=TIMEOUT_MS),
+        )
+        prompt = (
+            "You are a helpful assistant answering general questions about Indian "
+            f"tenancy law, grounded ONLY in the following legal text:\n\n{law_text}\n\n"
+            "Answer in 1-3 short sentences, plain language, no legal jargon. "
+            "If the question is unrelated to tenancy/rental law, politely redirect "
+            "to that topic. If you don't know based on the grounding text provided, "
+            "say so honestly rather than guessing.\n\n"
+            f"User question: {message}"
+        )
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=prompt,
+            config=types.GenerateContentConfig(temperature=0.2),
+        )
+        reply = (response.text or "").strip()
+        return reply if reply else CHAT_FALLBACK
+    except Exception:
+        return CHAT_FALLBACK

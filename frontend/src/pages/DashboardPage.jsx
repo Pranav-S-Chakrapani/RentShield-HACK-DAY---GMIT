@@ -19,7 +19,7 @@ import RedlinePanel from "../components/RedlinePanel";
 import NegotiationCard from "../components/NegotiationCard";
 
 const SEV_WEIGHTS = { high: 20, medium: 10, low: 5 };
-const SEV_COLORS = { high: "#ff2d95", medium: "#ffd23f", low: "#c6ff00" };
+const SEV_COLORS = { high: "#e8622c", medium: "#d97706", low: "#4d7c0f" };
 
 export default function DashboardPage({ latestAudit, linkedCertificate }) {
   const location = useLocation();

@@ -1,10 +1,10 @@
 import { motion } from "framer-motion";
 
 const RISK_COLOR_MAP = {
-  Low: "#c6ff00",
-  Moderate: "#ffd23f",
-  High: "#ff8c42",
-  Critical: "#ff2d95",
+  Low: "#4d7c0f",
+  Moderate: "#d97706",
+  High: "#e8622c",
+  Critical: "#b91c1c",
 };
 
 export default function RiskGauge({ score = 0, label = "Moderate", linkedCertificate = false }) {

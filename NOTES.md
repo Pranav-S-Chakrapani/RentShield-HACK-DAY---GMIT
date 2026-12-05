@@ -30,3 +30,9 @@
 13. **Multi-Jurisdiction Support (Karnataka & Maharashtra)**:
     - Added `jurisdiction: Literal["karnataka", "maharashtra"] = "karnataka"` to `AuditRequest` and `jurisdiction: str = "karnataka"` to `AuditResponse`.
     - Startup hash cache in `audit_engine.py` is strictly gated on `jurisdiction == "karnataka"` so Maharashtra requests always run a live Gemini call against `maharashtra_tenancy_law.txt`.
+14. **Live `Chat.exe` Endpoint (`POST /api/chat`)**:
+    - Added `ask_legal_bot(message, jurisdiction)` in `gemini_client.py` and `POST /api/chat` in `main.py`, reusing `_load_grounding_data(jurisdiction)` from `audit_engine.py`.
+    - Always returns HTTP `200` with `{ "reply": str }`, degrading gracefully to the friendly fallback message on any Gemini or network error.
+    - Updated `ChatExe.jsx` to call `POST /api/chat`, show `"LegalBot is typing..."`, and fall back cleanly on fetch errors.
+15. **Rainbow Stretching Footer Transition (`RainbowFooterTransition.jsx`)**:
+    - Replaced `PixelatedDissolve` and `DitheredCurtain` in `PageTransition.jsx` with `RainbowFooterTransition` uniformly across all routes (~820ms total: 350ms rise + 120ms hold + 350ms recede, with `prefers-reduced-motion` falling back to a 200ms fade).

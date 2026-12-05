@@ -3,8 +3,6 @@ import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
 import PageTransition from "./components/PageTransition";
 import ThreeBackground from "./components/ThreeBackground";
 import TopStatusBar, { THEMES } from "./components/TopStatusBar";
-import OsWindow from "./components/OsWindow";
-import VirtualDreamPlayer from "./components/VirtualDreamPlayer";
 import ChatExe from "./components/ChatExe";
 import LandingPage from "./pages/LandingPage";
 import AuditPage from "./pages/AuditPage";
@@ -16,25 +14,26 @@ import { playClickBeep } from "./utils/soundFx";
 export default function App() {
   const [latestAudit, setLatestAudit] = useState(null);
   const [linkedCertificate, setLinkedCertificate] = useState(false);
-  const [themeKey, setThemeKey] = useState("cyan");
+  const [themeKey, setThemeKey] = useState("terracotta");
   const [crtEnabled, setCrtEnabled] = useState(false);
 
-  const activeTheme = THEMES[themeKey] || THEMES.cyan;
+  const activeTheme = THEMES[themeKey] || THEMES.terracotta;
 
   const navLinkClass = ({ isActive }) =>
     `rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
       isActive
         ? "glossy-btn text-white"
-        : "text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
+        : "text-[#6b6560] hover:bg-[#efe7dc] hover:text-[#1a1a1a]"
     }`;
 
   return (
     <BrowserRouter>
       <div
-        className="relative min-h-screen bg-slate-50 text-slate-900"
+        className="relative min-h-screen text-[#1a1a1a]"
         style={{
           "--theme-accent": activeTheme.accent,
-          "--theme-bg": "#f8fafc",
+          "--theme-bg": activeTheme.bg,
+          backgroundColor: activeTheme.bg,
         }}
       >
         <div className="y2k-mesh" />
@@ -49,72 +48,69 @@ export default function App() {
             setCrtEnabled={setCrtEnabled}
           />
 
-          <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-5 sm:px-4">
-            <OsWindow title="C:\RENTSHIELD\BROWSER.EXE">
-              <nav className="border-b border-slate-200 bg-white/80 px-4 py-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <NavLink
-                    to="/"
-                    onClick={() => playClickBeep()}
-                    className="font-display text-lg font-bold tracking-tight text-slate-900"
-                  >
-                    RentShield
-                  </NavLink>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <NavLink to="/" end onClick={() => playClickBeep()} className={navLinkClass}>
-                      Home
-                    </NavLink>
-                    <NavLink to="/audit" onClick={() => playClickBeep()} className={navLinkClass}>
-                      Audit
-                    </NavLink>
-                    <NavLink to="/dashboard" onClick={() => playClickBeep()} className={navLinkClass}>
-                      Audit History
-                    </NavLink>
-                    <NavLink to="/protect" onClick={() => playClickBeep()} className={navLinkClass}>
-                      Protect
-                    </NavLink>
-                    <NavLink to="/methodology" onClick={() => playClickBeep()} className={navLinkClass}>
-                      Methodology
-                    </NavLink>
-                  </div>
-                </div>
-              </nav>
+          <nav className="border-b border-[#e5ddd1] bg-[#faf6f0]/80 px-4 py-3 backdrop-blur-md">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+              <NavLink
+                to="/"
+                onClick={() => playClickBeep()}
+                className="font-display text-lg font-bold tracking-tight text-[#1a1a1a]"
+              >
+                RentShield
+              </NavLink>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <NavLink to="/" end onClick={() => playClickBeep()} className={navLinkClass}>
+                  Home
+                </NavLink>
+                <NavLink to="/audit" onClick={() => playClickBeep()} className={navLinkClass}>
+                  Audit
+                </NavLink>
+                <NavLink to="/dashboard" onClick={() => playClickBeep()} className={navLinkClass}>
+                  Audit History
+                </NavLink>
+                <NavLink to="/protect" onClick={() => playClickBeep()} className={navLinkClass}>
+                  Protect
+                </NavLink>
+                <NavLink to="/methodology" onClick={() => playClickBeep()} className={navLinkClass}>
+                  Methodology
+                </NavLink>
+              </div>
+            </div>
+          </nav>
 
-              <PageTransition>
-                <Routes>
-                  <Route path="/" element={<LandingPage />} />
-                  <Route
-                    path="/audit"
-                    element={<AuditPage setLatestAudit={setLatestAudit} />}
-                  />
-                  <Route
-                    path="/dashboard"
-                    element={
-                      <DashboardPage
-                        latestAudit={latestAudit}
-                        linkedCertificate={linkedCertificate}
-                      />
-                    }
-                  />
-                  <Route
-                    path="/protect"
-                    element={
-                      <ProtectPage
-                        latestAudit={latestAudit}
-                        onCertificateGenerated={(usedAudit) => {
-                          if (usedAudit) setLinkedCertificate(true);
-                        }}
-                      />
-                    }
-                  />
-                  <Route path="/methodology" element={<MethodologyPage />} />
-                </Routes>
-              </PageTransition>
-            </OsWindow>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+            <PageTransition>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route
+                  path="/audit"
+                  element={<AuditPage setLatestAudit={setLatestAudit} />}
+                />
+                <Route
+                  path="/dashboard"
+                  element={
+                    <DashboardPage
+                      latestAudit={latestAudit}
+                      linkedCertificate={linkedCertificate}
+                    />
+                  }
+                />
+                <Route
+                  path="/protect"
+                  element={
+                    <ProtectPage
+                      latestAudit={latestAudit}
+                      onCertificateGenerated={(usedAudit) => {
+                        if (usedAudit) setLinkedCertificate(true);
+                      }}
+                    />
+                  }
+                />
+                <Route path="/methodology" element={<MethodologyPage />} />
+              </Routes>
+            </PageTransition>
           </main>
         </div>
 
-        <VirtualDreamPlayer />
         <ChatExe />
       </div>
     </BrowserRouter>
