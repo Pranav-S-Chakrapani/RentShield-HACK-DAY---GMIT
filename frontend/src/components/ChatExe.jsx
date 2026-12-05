@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { API_BASE_URL } from "../config";
 import { playClickBeep } from "../utils/soundFx";
 
-const CHAT_URL = "http://localhost:8000/api/chat";
+const CHAT_URL = `${API_BASE_URL}/api/chat`;
 const FALLBACK_REPLY =
   "Hmm, I couldn't reach my legal brain just now — try the Audit page for a full law-grounded risk report instead!";
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { API_BASE_URL } from "../config";
 
-const CERT_URL = "http://localhost:8000/api/move-in-certificate";
+const CERT_URL = `${API_BASE_URL}/api/move-in-certificate`;
 
 export default function MoveInCertificate({ auditResult, onCertificateGenerated }) {
   const [photos, setPhotos] = useState([]);

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 import UploadPanel from "../components/UploadPanel";
 import { playClickBeep, playErrorChime } from "../utils/soundFx";
 
-const API_URL = "http://localhost:8000/api/audit";
+const API_URL = `${API_BASE_URL}/api/audit`;
 const LOG_STEPS = [
   "[01/03] Extracting rent, deposit, lock-in, notice & maintenance terms...",
   "[02/03] Benchmarking against Karnataka Rent Act, 1999 & TPA Sec 106...",

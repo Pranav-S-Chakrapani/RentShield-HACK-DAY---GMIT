@@ -16,7 +16,11 @@ app = FastAPI(title="RentShield API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "https://rentshield-hack-day-gmit.onrender.com",
+        "https://rent-shield-hack-day-gmit.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
