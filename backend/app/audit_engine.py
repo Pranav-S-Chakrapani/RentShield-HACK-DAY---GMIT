@@ -3,7 +3,7 @@ import time
 from pathlib import Path
 
 from .gemini_client import generate_json
-from .models import AuditResponse, ExtractedTerms, FlaggedClause, Redline
+from .models import AuditResponse, CategoryScores, ExtractedTerms, FlaggedClause, Redline
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 LAW_PATH = DATA_DIR / "karnataka_tenancy_law.txt"
@@ -33,6 +33,33 @@ def _compute_risk_score(flagged_clauses: list[dict]) -> tuple[int, str]:
     else:
         label = "Critical"
     return score, label
+
+
+def _compute_category_scores(flagged_clauses: list[dict]) -> CategoryScores:
+    # Start each category at 100 (fair) and subtract per matching flagged clause: high=-40, medium=-25, low=-10
+    penalties = {"high": 40, "medium": 25, "low": 10}
+    scores = {
+        "rent_fairness": 100,
+        "deposit_terms": 100,
+        "notice_period": 100,
+        "maintenance_split": 100,
+        "exit_clause_fairness": 100,
+    }
+    for fc in flagged_clauses:
+        text = f"{fc.get('clause', '')} {fc.get('issue', '')}".lower()
+        sev = str(fc.get("severity", "medium")).lower()
+        deduction = penalties.get(sev, 20)
+        if any(k in text for k in ("rent", "escalat", "increase")):
+            scores["rent_fairness"] = max(0, scores["rent_fairness"] - deduction)
+        if any(k in text for k in ("deposit", "refund", "forfeit")):
+            scores["deposit_terms"] = max(0, scores["deposit_terms"] - deduction)
+        if "notice" in text:
+            scores["notice_period"] = max(0, scores["notice_period"] - deduction)
+        if any(k in text for k in ("maint", "repair", "plumb", "electric", "roof")):
+            scores["maintenance_split"] = max(0, scores["maintenance_split"] - deduction)
+        if any(k in text for k in ("exit", "terminat", "evict", "lock-in", "lock in")):
+            scores["exit_clause_fairness"] = max(0, scores["exit_clause_fairness"] - deduction)
+    return CategoryScores(**scores)
 
 
 async def run_audit(agreement_text: str) -> AuditResponse:
@@ -76,6 +103,7 @@ Return ONLY valid JSON:
     raw = generate_json(prompt)
     flagged_list = raw.get("flagged_clauses", [])
     score, label = _compute_risk_score(flagged_list)
+    category_scores = _compute_category_scores(flagged_list)
 
     elapsed = time.monotonic() - t0
     print(f"[AuditPipeline] single_call_elapsed={elapsed:.2f}s")
@@ -92,5 +120,6 @@ Return ONLY valid JSON:
         flagged_clauses=[FlaggedClause(**c) for c in flagged_list],
         redlines=[Redline(**r) for r in raw.get("redlines", [])],
         negotiation_script=raw.get("negotiation_script", ""),
+        category_scores=category_scores,
         partial_failure=[],
     )

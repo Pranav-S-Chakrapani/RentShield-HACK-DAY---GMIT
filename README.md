@@ -108,6 +108,14 @@ Three ready-made sample agreements are included in `backend/data/`:
 
 ---
 
+## Page Map
+
+- `/` — Landing page with hero, pitch, and CTA to `/audit` or `/protect`.
+- `/audit` — Agreement **Paste Text / Upload PDF** audit flow.
+- `/dashboard` — Interactive risk dashboard (270° SVG risk gauge, Recharts category fairness radar, horizontal severity bar chart with table toggle, redlines, negotiation message, and English / ಕನ್ನಡ toggle).
+- `/protect` — Dedicated **Evidence Vault** for generating the SHA-256 Move-In Condition Certificate PDF (with optional linked audit risk summary).
+- `/methodology` — Karnataka Rent Act, 1999 legal grounding and deterministic scoring formula breakdown.
+
 ## API Reference
 
 | Method | Path | Purpose |

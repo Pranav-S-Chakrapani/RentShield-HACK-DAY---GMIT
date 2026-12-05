@@ -2,7 +2,7 @@ import { useState } from "react";
 
 const CERT_URL = "http://localhost:8000/api/move-in-certificate";
 
-export default function MoveInCertificate({ auditResult }) {
+export default function MoveInCertificate({ auditResult, onCertificateGenerated }) {
   const [photos, setPhotos] = useState([]);
   const [previews, setPreviews] = useState([]);
   const [propertyAddress, setPropertyAddress] = useState("");
@@ -74,6 +74,9 @@ export default function MoveInCertificate({ auditResult }) {
       URL.revokeObjectURL(url);
 
       setMasterHash(hashHeader);
+      if (onCertificateGenerated) {
+        onCertificateGenerated(Boolean(auditResult && includeAudit));
+      }
     } catch (err) {
       setError(err.message || "Failed to generate certificate.");
     } finally {

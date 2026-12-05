@@ -27,6 +27,14 @@ class Redline(BaseModel):
     suggested_replacement: str
 
 
+class CategoryScores(BaseModel):
+    rent_fairness: int = Field(..., ge=0, le=100)
+    deposit_terms: int = Field(..., ge=0, le=100)
+    notice_period: int = Field(..., ge=0, le=100)
+    maintenance_split: int = Field(..., ge=0, le=100)
+    exit_clause_fairness: int = Field(..., ge=0, le=100)
+
+
 class AuditResponse(BaseModel):
     risk_score: int = Field(..., ge=0, le=100)
     risk_label: Literal["Low", "Moderate", "High", "Critical"]
@@ -39,4 +47,5 @@ class AuditResponse(BaseModel):
     flagged_clauses: list[FlaggedClause]
     redlines: list[Redline]
     negotiation_script: str
+    category_scores: CategoryScores
     partial_failure: list[str] = Field(default_factory=list)
